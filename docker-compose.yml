@@ -1,0 +1,18 @@
+services:
+  app:
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_URL: postgres://paylink:paylink123@db:5432/paylink
+    depends_on: [db]
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: paylink
+      POSTGRES_PASSWORD: paylink123
+      POSTGRES_DB: paylink
+    volumes: ["db-data:/var/lib/postgresql"]
+
+volumes:
+  db-data:
