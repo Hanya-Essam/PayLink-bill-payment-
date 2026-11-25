@@ -1,6 +1,4 @@
-# PayLink – Domain Class Diagram
 
-mermaid
 classDiagram
     class Admin {
         id
