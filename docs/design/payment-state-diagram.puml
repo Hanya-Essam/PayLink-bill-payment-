@@ -1,0 +1,37 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam roundcorner 20
+skinparam ArrowColor #888888
+skinparam ArrowFontColor #666666
+skinparam state {
+  BackgroundColor #EEEDFE
+  BorderColor #534AB7
+  FontColor #3C3489
+}
+
+state "Initiated\nChecks run" as Initiated
+state "FundsHeld\nFunds reserved" as FundsHeld
+state "SentToBiller\nAwaiting result" as SentToBiller
+state "Unknown\nFunds stay held" as Unknown
+state "Failed\nBiller refused" as Failed
+state "Rejected\nNot charged" as Rejected #E1F5EE;line:0F6E56;text:085041
+state "Completed\nBiller paid" as Completed #E1F5EE;line:0F6E56;text:085041
+state "Refunded\nHold released" as Refunded #E1F5EE;line:0F6E56;text:085041
+
+[*] --> Initiated
+Initiated --> FundsHeld : checks pass
+Initiated --> Rejected : fails checks
+FundsHeld --> SentToBiller : call biller
+SentToBiller --> Completed : biller confirms
+SentToBiller --> Unknown : 10s timeout
+SentToBiller --> Failed : biller refuses
+Unknown --> Completed : late success
+Unknown --> Failed : confirmed not received
+Failed --> Refunded : release hold
+
+legend bottom left
+  |<#EEEDFE> | In progress |
+  |<#E1F5EE> | Final state |
+endlegend
+@enduml
