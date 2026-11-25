@@ -1,130 +1,31 @@
-# PayLink – Domain Class Diagram
+stateDiagram-v2
+    direction LR
 
-mermaid
-classDiagram
-    class Admin {
-        id
-        name
-        email
-    }
+    Initiated : Initiated<br/>Checks run
+    FundsHeld : FundsHeld<br/>Funds reserved
+    SentToBiller : SentToBiller<br/>Awaiting result
+    Unknown : Unknown<br/>Funds stay held
+    Failed : Failed<br/>Biller refused
+    Rejected : Rejected<br/>Not charged
+    Completed : Completed<br/>Biller paid
+    Refunded : Refunded<br/>Hold released
 
-    class SupportEmployee {
-        id
-        name
-        email
-    }
+    [*] --> Initiated
+    Initiated --> FundsHeld : checks pass
+    Initiated --> Rejected : fails checks
+    FundsHeld --> SentToBiller : call biller
+    SentToBiller --> Completed : biller confirms
+    SentToBiller --> Unknown : 10s timeout
+    SentToBiller --> Failed : biller refuses
+    Unknown --> Completed : late success
+    Unknown --> Failed : confirmed not received
+    Failed --> Refunded : release hold
 
-    class Customer {
-        id
-        name
-        email
-        isVerified
-        isBlocked
-    }
+    classDef progress fill:#EEEDFE,stroke:#534AB7,color:#3C3489
+    classDef final fill:#E1F5EE,stroke:#0F6E56,color:#085041
 
-    class Agent {
-        id
-        name
-        shopName
-    }
+    class Initiated, FundsHeld, SentToBiller, Unknown, Failed progress
+    class Rejected, Completed, Refunded final
 
-    class Wallet {
-        id
-        currency
-    }
 
-    class Payment {
-        id
-        billAmount
-        feeAmount
-        totalAmount
-        commissionAmount
-        status
-        createdAt
-        billReference
-        idempotencyKey
-    }
-
-    class Biller {
-        id
-        name
-        isActive
-    }
-
-    class Service {
-        id
-        name
-        isActive
-        requiredFields
-    }
-
-    class LedgerEntry {
-        id
-        amount
-        type
-        createdAt
-    }
-
-    class FeeRule {
-        id
-        name
-        type
-        value
-        minFee
-        isActive
-    }
-
-    class Notification {
-        id
-        type
-        channel
-        message
-        status
-        attemptCount
-        createdAt
-    }
-
-    class PaymentStatus {
-        <<enumeration>>
-        Initiated
-        FundsHeld
-        SentToBiller
-        Completed
-        Failed
-        Unknown
-        Rejected
-        Refunded
-    }
-
-    %% Customer relationships
-    Customer "0..1" -- "1" Wallet : owns
-    Customer "1" -- "0..*" Payment : makes
-
-    %% Agent relationships
-    Agent "0..1" -- "1" Wallet : owns
-    Agent "0..1" -- "0..*" Payment : processes
-
-    %% Wallet and payment relationships
-    Wallet "1" -- "0..*" Payment : used for
-    Wallet "1" -- "0..*" LedgerEntry : has
-    Payment "0..1" -- "0..*" LedgerEntry : causes
-
-    %% Biller and service relationships
-    Biller "1" -- "1..*" Service : provides
-    Service "1" -- "0..*" Payment : used in
-
-    %% Fee rules
-    Service "1" -- "0..*" FeeRule : has
-
-    %% Notifications
-    Payment "1" -- "0..*" Notification : generates
-
-    %% Admin responsibilities
-    Admin "1" -- "0..*" Biller : manages
-    Admin "1" -- "0..*" Service : manages
-
-    %% Support employee responsibilities
-    SupportEmployee ..> Customer : blocks / unblocks
-    SupportEmployee ..> Payment : searches / approves refund
-
-    Payment --> PaymentStatus
+*Legend:* purple = in progress, green = final state.
