@@ -1,0 +1,17 @@
+meta {
+  name: Find Customer by Email
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/customers
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "happyamr2006@gmail.com"
+  }
+}

@@ -11,9 +11,12 @@ export class Customer {
   @Column({ unique: true })
   email: string;
 
+  @Column({unique:true})
+  phoneNumber: string;
+
   @Column({ default: false })
   isVerified: boolean;
 
-  @Column({ select: false })
+  @Column()
   password: string;
 }

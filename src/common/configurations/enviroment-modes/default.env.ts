@@ -17,5 +17,8 @@ export const defaultEnv = (): EnviromentInterface => {
     port: Number(process.env.PORT ?? 3000),
     nodeEnv,
     postgressUri,
+     jwtSecret: process.env.JWT_SECRET as string,
+    expiresIn: process.env.EXPIRES_IN as string,
+    refreshTokenExpiration: process.env.REFRESH_TOKEN_EXPIRATION as string,
   };
 };
