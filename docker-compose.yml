@@ -3,15 +3,15 @@ services:
     build: .
     ports: ["3000:3000"]
     environment:
-      DATABASE_URL: postgres://paylink:paylink123@db:5432/paylink
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     depends_on: [db]
 
   db:
     image: postgres:18-alpine
     environment:
-      POSTGRES_USER: paylink
-      POSTGRES_PASSWORD: paylink123
-      POSTGRES_DB: paylink
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes: ["db-data:/var/lib/postgresql"]
 
 volumes:
