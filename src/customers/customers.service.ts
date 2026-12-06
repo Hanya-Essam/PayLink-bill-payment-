@@ -4,7 +4,7 @@ import { CustomerResponseDto } from './dtos/customer-response.dto';
 import { CreateCustomerUsecase } from './usecases/create-customer.usecase';
 import { FindCustomerByEmailUsecase } from './usecases/find-customer-by-email.usecase';
 import { VerifyUsecase } from './usecases/verify.usecase';
-import { Customer } from './entities/customer.entity';
+import { BlockCustomerUsecase } from './usecases/block-customer.usecase';
 
 @Injectable()
 export class CustomersService {
@@ -12,6 +12,7 @@ export class CustomersService {
     private readonly createCustomerUsecase: CreateCustomerUsecase,
     private readonly findCustomerByEmailUsecase: FindCustomerByEmailUsecase,
     private readonly verifyUsecase: VerifyUsecase,
+    private readonly blockCustomerUsecase: BlockCustomerUsecase,
   ) {}
 
   create(body: CustomerCreationDto): Promise<CustomerResponseDto> {
@@ -22,7 +23,11 @@ export class CustomersService {
     return this.findCustomerByEmailUsecase.execute(email);
   }
 
-  verify(email: string): Promise<CustomerResponseDto> {
-    return this.verifyUsecase.execute(email);
+  verify(id: number): Promise<CustomerResponseDto> {
+    return this.verifyUsecase.execute(id);
+  }
+
+  block(id: number): Promise<CustomerResponseDto> {
+    return this.blockCustomerUsecase.execute(id);
   }
 }

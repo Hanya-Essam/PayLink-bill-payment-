@@ -1,0 +1,23 @@
+meta {
+  name: Update Biller Service
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/billers/services/{{serviceId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminAccessToken}}
+}
+
+body:json {
+  {
+    "name": "Electricity Bill Updated",
+    "minAmount": "20.00",
+    "isActive": true
+  }
+}

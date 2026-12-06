@@ -1,0 +1,22 @@
+meta {
+  name: Update Biller
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/billers/{{billerId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminAccessToken}}
+}
+
+body:json {
+  {
+    "name": "Bruno Electricity Updated",
+    "isActive": true
+  }
+}

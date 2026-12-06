@@ -12,8 +12,8 @@ export class VerifyUsecase {
     private readonly customers: Repository<Customer>,
   ) {}
 
-  async execute(email: string): Promise<CustomerResponseDto> {
-    const customer = await this.customers.findOneBy({ email });
+  async execute(id: number): Promise<CustomerResponseDto> {
+    const customer = await this.customers.findOneBy({ id });
 
     if (!customer) {
       throw new NotFoundException('Customer not found');

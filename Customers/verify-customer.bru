@@ -5,13 +5,11 @@ meta {
 }
 
 patch {
-  url: {{baseUrl}}/customers
-  body: json
+  url: {{baseUrl}}/customers/{{customerId}}/verify
+  body: none
   auth: none
 }
 
-body:json {
-  {
-    "email": "happyamr2006@gmail.com"
-  }
+headers {
+  Authorization: Bearer {{adminAccessToken}}
 }

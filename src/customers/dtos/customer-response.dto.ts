@@ -16,6 +16,11 @@ export class CustomerResponseDto {
   @Expose()
   isVerified: boolean;
 
- 
+  @Expose()
+  isBlocked: boolean;
+
+  @Expose()
+  createdAt: Date;
+
   password: string;
 }

@@ -10,8 +10,12 @@ get {
   auth: none
 }
 
+headers {
+  Authorization: Bearer {{adminAccessToken}}
+}
+
 body:json {
   {
-    "email": "happyamr2006@gmail.com"
+    "email": "{{customerEmail}}"
   }
 }

@@ -5,4 +5,12 @@ export interface EnviromentInterface {
   jwtSecret: string;
   expiresIn: string;
   refreshTokenExpiration: string;
+  smtpHost?: string;
+  smtpPort?: number;
+  smtpSecure?: boolean;
+  smtpUser?: string;
+  smtpPass?: string;
+  smtpFromEmail?: string;
+  smtpFromName?: string;
+  billerCallbackSecret?: string;
 }

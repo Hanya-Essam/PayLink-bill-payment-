@@ -1,0 +1,15 @@
+meta {
+  name: Block Customer
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/customers/{{customerId}}/block
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{supportAccessToken}}
+}

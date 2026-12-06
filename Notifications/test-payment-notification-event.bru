@@ -1,0 +1,26 @@
+meta {
+  name: Test Payment Notification Event
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/notifications/test-event
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminAccessToken}}
+}
+
+body:json {
+  {
+    "customerId": 1,
+    "paymentId": 1,
+    "type": "PAYMENT_COMPLETED",
+    "phoneNumber": "{{notificationTestPhone}}",
+    "emailAddress": "{{notificationTestEmail}}",
+    "message": "Test notification event from PayLink"
+  }
+}

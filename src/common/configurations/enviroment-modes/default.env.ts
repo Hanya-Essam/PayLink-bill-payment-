@@ -20,5 +20,15 @@ export const defaultEnv = (): EnviromentInterface => {
      jwtSecret: process.env.JWT_SECRET as string,
     expiresIn: process.env.EXPIRES_IN as string,
     refreshTokenExpiration: process.env.REFRESH_TOKEN_EXPIRATION as string,
+    smtpHost: process.env.SMTP_HOST,
+    smtpPort: process.env.SMTP_PORT
+      ? Number(process.env.SMTP_PORT)
+      : undefined,
+    smtpSecure: process.env.SMTP_SECURE === 'true',
+    smtpUser: process.env.SMTP_USER,
+    smtpPass: process.env.SMTP_PASS,
+    smtpFromEmail: process.env.SMTP_FROM_EMAIL,
+    smtpFromName: process.env.SMTP_FROM_NAME,
+    billerCallbackSecret: process.env.BILLER_CALLBACK_SECRET,
   };
 };

@@ -1,0 +1,22 @@
+meta {
+  name: Top Up My Wallet by Card
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/wallets/me/top-ups
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+  Idempotency-Key: {{cardTopUpIdempotencyKey}}
+}
+
+body:json {
+  {
+    "amount": "10.00"
+  }
+}

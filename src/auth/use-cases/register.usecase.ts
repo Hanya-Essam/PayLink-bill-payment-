@@ -16,6 +16,9 @@ export class RegisterUsecase {
     const tokens: AuthResponseDto = await this.generateTokenUsecase.execute(
       createdCustomer.id.toString(),
     );
-    return tokens;
+    return {
+      ...tokens,
+      createdAt: createdCustomer.createdAt,
+    };
   }
 }

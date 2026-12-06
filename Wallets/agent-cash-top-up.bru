@@ -1,0 +1,22 @@
+meta {
+  name: Top Up Customer Wallet by Agent Cash
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/wallets/{{customerId}}/agent-cash-top-ups
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{agentAccessToken}}
+  Idempotency-Key: {{agentCashTopUpIdempotencyKey}}
+}
+
+body:json {
+  {
+    "amount": "10.00"
+  }
+}

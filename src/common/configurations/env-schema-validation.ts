@@ -7,4 +7,12 @@ export const envSchema = joi.object({
   JWT_SECRET: joi.string().required(),
   EXPIRES_IN: joi.string().required(),
   REFRESH_TOKEN_EXPIRATION: joi.string().required(),
+  SMTP_HOST: joi.string().allow('').optional(),
+  SMTP_PORT: joi.number().integer().port().optional(),
+  SMTP_SECURE: joi.boolean().optional(),
+  SMTP_USER: joi.string().allow('').optional(),
+  SMTP_PASS: joi.string().allow('').optional(),
+  SMTP_FROM_EMAIL: joi.string().email().allow('').optional(),
+  SMTP_FROM_NAME: joi.string().allow('').optional(),
+  BILLER_CALLBACK_SECRET: joi.string().allow('').optional(),
 });
