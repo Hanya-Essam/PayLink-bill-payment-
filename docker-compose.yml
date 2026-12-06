@@ -4,7 +4,11 @@ services:
     ports: ["3000:3000"]
     environment:
       DATABASE_URL: postgres://paylink:paylink123@db:5432/paylink
-    depends_on: [db]
+      # Inside Docker, boxes call each other by their name
+      ELECTROCO_URL: http://mock-billers:4001
+      AQUACO_URL: http://mock-billers:4002
+      TOPUPNET_URL: http://mock-billers:4003
+    depends_on: [db, mock-billers]
 
   db:
     image: postgres:18-alpine
@@ -13,6 +17,10 @@ services:
       POSTGRES_PASSWORD: paylink123
       POSTGRES_DB: paylink
     volumes: ["db-data:/var/lib/postgresql"]
+
+  mock-billers:
+    build: ./mock-billers
+    ports: ["4001:4001", "4002:4002", "4003:4003"]
 
 volumes:
   db-data:
