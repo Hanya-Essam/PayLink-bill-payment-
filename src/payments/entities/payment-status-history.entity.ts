@@ -6,7 +6,8 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { Payment, PaymentStatus } from './payment.entity.js';
+import { Payment } from './payment.entity.js';
+import { PaymentStatus } from './payment-status.enum.js';
 
 @Entity('payment_status_history')
 export class PaymentStatusHistory {

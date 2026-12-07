@@ -11,17 +11,9 @@ import {
 import { Customer } from '../../customers/entities/customer.entity.js';
 import { Service } from '../../catalog/entities/service.entity.js';
 import { PaymentStatusHistory } from './payment-status-history.entity.js';
+import { PaymentStatus } from './payment-status.enum.js';
 
-export enum PaymentStatus {
-  INITIATED = 'Initiated',
-  FUNDS_HELD = 'FundsHeld',
-  SENT_TO_BILLER = 'SentToBiller',
-  COMPLETED = 'Completed',
-  FAILED = 'Failed',
-  UNKNOWN = 'Unknown',
-  REJECTED = 'Rejected',
-  REFUNDED = 'Refunded',
-}
+export { PaymentStatus };
 
 @Entity('payments')
 export class Payment {
