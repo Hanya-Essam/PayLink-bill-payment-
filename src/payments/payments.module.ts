@@ -17,7 +17,7 @@ import { Service } from '../catalog/entities/service.entity.js';
 import { PaymentAuditLog } from './entities/audit-log.entity.js';
 import { PaymentRetryService } from './services/payment-retry.service.js';
 import { PaymentAuditService } from './services/payment-audit.service.js';
-
+import { BillerIntegrationModule } from '../biller-integration/biller-integration.module.js';
 @Module({
   imports: [
     ScheduleModule.forRoot(),
@@ -32,6 +32,7 @@ import { PaymentAuditService } from './services/payment-audit.service.js';
     FeesModule,
     NotificationsModule,
     CatalogModule,
+    BillerIntegrationModule,
   ],
   controllers: [PaymentsController],
   providers: [

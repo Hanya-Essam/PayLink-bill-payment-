@@ -16,6 +16,8 @@ import { CreatePaymentDto } from '../dtos/create-payment.dto.js';
 import { PaymentResponseDto } from '../dtos/payment-response.dto.js';
 import { Payment, PaymentStatus } from '../entities/payment.entity.js';
 import { PaymentStatusHistory } from '../entities/payment-status-history.entity.js';
+import { BillerIntegrationService } from '../../biller-integration/biller-integration.service.js';
+import { ResolvePaymentUsecase } from './resolve-payment.usecase.js';
 
 @Injectable()
 export class InitiatePaymentUsecase {
@@ -30,8 +32,9 @@ export class InitiatePaymentUsecase {
     private readonly services: Repository<Service>,
     private readonly fees: FeesService,
     private readonly ledger: WalletLedgerService,
+    private readonly billers: BillerIntegrationService,
+    private readonly resolvePayment: ResolvePaymentUsecase,
   ) {}
-
   async execute(
     customerId: number,
     body: CreatePaymentDto,
@@ -137,7 +140,23 @@ export class InitiatePaymentUsecase {
       PaymentStatus.SENT_TO_BILLER,
       'Payment sent to biller',
     );
-    return this.toResponse(payment);
+    
+    const outcome = await this.billers.payAccount(
+      service.biller.name,
+      payment.reference,
+      payment.accountNumber,
+      payment.billAmount,
+    );
+    switch (outcome.result) {
+      case 'CONFIRMED':
+        return this.resolvePayment.complete(payment.id);
+      case 'REFUSED':
+        return this.resolvePayment.fail(payment.id, outcome.reason);
+      case 'TIMEOUT':
+        return this.resolvePayment.unknown(payment.id);
+      case 'ACCEPTED':
+        return this.toResponse(payment);
+    }
   }
 
   private async getAgent(agentId: number): Promise<Customer> {
