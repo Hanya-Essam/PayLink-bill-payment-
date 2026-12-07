@@ -3,7 +3,8 @@ import { BillerIntegrationService } from './biller-integration.service.js';
 
 describe('BillerIntegrationService.payAccount', () => {
   const pay = vi.fn().mockResolvedValue({ result: 'CONFIRMED' });
-  const factory = { get: vi.fn(() => ({ pay })) };
+  const fields: Record<string, string> = { ELECTROCO: 'meterNumber', AQUACO: 'accountNumber', TOPUPNET: 'phoneNumber' };
+  const factory = { get: vi.fn((code: string) => ({ code, accountField: fields[code], pay })) };
   const config = { get: vi.fn(() => undefined) };
   const service = new BillerIntegrationService(factory as never, config as never);
 

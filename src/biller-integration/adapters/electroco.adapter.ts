@@ -1,6 +1,8 @@
 import type { BillerAdapter, PayOutcome, PayRequest, QueryResult } from '../interfaces/biller-adapter.interface.js';
+
 export class ElectroCoAdapter implements BillerAdapter {
   readonly code = 'ELECTROCO';
+  readonly accountField = 'meterNumber';
 
   constructor(
     private readonly baseUrl: string,
@@ -31,7 +33,6 @@ export class ElectroCoAdapter implements BillerAdapter {
     }
   }
 
-
   async query(reference: string): Promise<QueryResult> {
     try {
       const response = await fetch(`${this.baseUrl}/v1/payments/${reference}`, {
@@ -42,4 +43,5 @@ export class ElectroCoAdapter implements BillerAdapter {
     } catch {
       return 'UNREACHABLE';
     }
-  }}
+  }
+}

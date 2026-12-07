@@ -5,11 +5,11 @@ import { ElectroCoAdapter } from './electroco.adapter.js';
 import { TopUpNetAdapter } from './topupnet.adapter.js';
 
 describe('BillerAdapterFactory', () => {
-  const factory = new BillerAdapterFactory({
-    electroCo: 'http://localhost:4001',
-    aquaCo: 'http://localhost:4002',
-    topUpNet: 'http://localhost:4003',
-  });
+  const factory = new BillerAdapterFactory([
+    new ElectroCoAdapter('http://localhost:4001'),
+    new AquaCoAdapter('http://localhost:4002'),
+    new TopUpNetAdapter('http://localhost:4003'),
+  ]);
 
   it('gives the right adapter for each biller code', () => {
     expect(factory.get('ELECTROCO')).toBeInstanceOf(ElectroCoAdapter);

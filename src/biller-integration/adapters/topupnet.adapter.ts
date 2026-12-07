@@ -1,4 +1,5 @@
 import type { BillerAdapter, PayOutcome, PayRequest, QueryResult } from '../interfaces/biller-adapter.interface.js';
+
 export interface CallbackResult {
   reference: string;
   outcome: 'CONFIRMED' | 'REFUSED';
@@ -7,6 +8,7 @@ export interface CallbackResult {
 
 export class TopUpNetAdapter implements BillerAdapter {
   readonly code = 'TOPUPNET';
+  readonly accountField = 'phoneNumber';
 
   constructor(
     private readonly baseUrl: string,
@@ -39,6 +41,7 @@ export class TopUpNetAdapter implements BillerAdapter {
       return { result: 'TIMEOUT' };
     }
   }
+
   async query(reference: string): Promise<QueryResult> {
     try {
       const response = await fetch(`${this.baseUrl}/topups/${reference}`, {
@@ -53,6 +56,7 @@ export class TopUpNetAdapter implements BillerAdapter {
       return 'UNREACHABLE';
     }
   }
+
   decodeCallback(body: { reference?: string; result?: string; reason?: string }): CallbackResult {
     const success = body.result === 'SUCCESS' || body.result === 'COMPLETED';
     const failure = body.result === 'FAILURE' || body.result === 'FAILED';
