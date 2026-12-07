@@ -5,7 +5,7 @@ let mock: ChildProcess | undefined;
 // Is the fake ElectroCo already answering?
 async function mockIsRunning(): Promise<boolean> {
   try {
-    const response = await fetch('http://localhost:4001/v1/bills/1');
+    const response = await fetch('http://localhost:4001/health');
     return response.ok;
   } catch {
     return false;

@@ -24,3 +24,41 @@ describe('ElectroCoAdapter', () => {
     expect(outcome).toEqual({ result: 'TIMEOUT' });
   });
 });
+describe('ElectroCo API v2 (change request)', () => {
+  it('a request with the wrong signing secret is refused by ElectroCo', async () => {
+    const wrongSecret = new ElectroCoAdapter('http://localhost:4001', 10000, 'not-the-shared-secret');
+
+    const outcome = await wrongSecret.pay({ reference: 'PL-004', input: { meterNumber: '12345' }, amount: '350.00' });
+
+    expect(outcome).toEqual({ result: 'REFUSED', reason: 'ElectroCo rejected the request signature' });
+  });
+
+  it('sends v2 field names, the amount in piasters and a signature', async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      return new Response(JSON.stringify({ state: 'SETTLED' }), { status: 200 });
+    }) as typeof fetch;
+    try {
+      await new ElectroCoAdapter('http://electroco').pay({ reference: 'PL-005', input: { meterNumber: '12345' }, amount: '352.5' });
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+
+    expect(calls[0].url).toBe('http://electroco/v2/transactions');
+    expect(JSON.parse(calls[0].init.body as string)).toEqual({
+      transaction_id: 'PL-005',
+      meter_id: '12345',
+      amount_piasters: 35250,
+    });
+    expect(calls[0].init.headers).toMatchObject({
+      'x-electroco-timestamp': expect.stringMatching(/^\d+$/),
+      'x-electroco-signature': expect.stringMatching(/^[0-9a-f]{64}$/),
+    });
+  });
+
+  it('turns ElectroCo piasters back into pounds for PayLink', async () => {
+    expect(await new ElectroCoAdapter('http://localhost:4001').inquire({ meterNumber: '12345' })).toBe('350.00');
+  });
+});
