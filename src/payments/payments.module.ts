@@ -18,6 +18,7 @@ import { PaymentAuditLog } from './entities/audit-log.entity.js';
 import { PaymentRetryService } from './services/payment-retry.service.js';
 import { PaymentAuditService } from './services/payment-audit.service.js';
 import { BillerIntegrationModule } from '../biller-integration/biller-integration.module.js';
+import { CommandInvoker } from './commands/command-invoker.js';
 @Module({
   imports: [
     ScheduleModule.forRoot(),
@@ -42,6 +43,7 @@ import { BillerIntegrationModule } from '../biller-integration/biller-integratio
     GetPaymentUsecase,
     PaymentRetryService,
     PaymentAuditService,
+    CommandInvoker,
   ],
   exports: [PaymentsService],
 })
