@@ -8,6 +8,7 @@ import { PaymentsService } from './payments.service.js';
 import { InitiatePaymentUsecase } from './usecases/initiate-payment.usecase.js';
 import { ResolvePaymentUsecase } from './usecases/resolve-payment.usecase.js';
 import { GetPaymentUsecase } from './usecases/get-payment.usecase.js';
+import { FindPaymentByReferenceUsecase } from './usecases/find-payment-by-reference.usecase.js';
 import { WalletsModule } from '../wallets/wallets.module.js';
 import { FeesModule } from '../fees/fees.module.js';
 import { NotificationsModule } from '../notifications/notifications.module.js';
@@ -43,6 +44,7 @@ import { FraudModule } from '../fraud/fraud.module.js';
     InitiatePaymentUsecase,
     ResolvePaymentUsecase,
     GetPaymentUsecase,
+    FindPaymentByReferenceUsecase,
     PaymentRetryService,
     PaymentAuditService,
     CommandInvoker,

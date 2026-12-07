@@ -5,6 +5,7 @@ import { PaymentStatus } from './entities/payment.entity.js';
 import { PaymentsController } from './payments.controller.js';
 import { PaymentsService } from './payments.service.js';
 import { PaymentAuditService } from './services/payment-audit.service.js';
+import { FindPaymentByReferenceUsecase } from './usecases/find-payment-by-reference.usecase.js';
 import { GetPaymentUsecase } from './usecases/get-payment.usecase.js';
 
 const SECRET = 'biller-callback-dev-secret';
@@ -19,9 +20,10 @@ function setup(secret = SECRET) {
     unknown: vi.fn().mockResolvedValue('unknown'),
   };
   const get = { execute: vi.fn().mockResolvedValue('payment') };
-  const service = new PaymentsService(initiate as never, resolve as never, get as never);
+  const find = { execute: vi.fn().mockResolvedValue('payment-with-history') };
+  const service = new PaymentsService(initiate as never, resolve as never, get as never, find as never);
   const config = { get: vi.fn().mockReturnValue(secret) };
-  return { controller: new PaymentsController(service, config as never), initiate, resolve, get };
+  return { controller: new PaymentsController(service, config as never), initiate, resolve, get, find };
 }
 const as = (id: unknown, role = ROLES.USER) => ({ currentCustomer: { user: { _id: id }, role } }) as never;
 
@@ -62,6 +64,13 @@ describe('PaymentsController', () => {
     expect(get.execute).toHaveBeenCalledWith(1, 9);
     expect(resolve.fail).toHaveBeenCalledWith(9, 'Account closed');
     expect(resolve.fail).toHaveBeenCalledWith(9, 'Biller refused payment');
+  });
+
+  it('FR-20: support searches a payment by its reference', async () => {
+    const { controller, find } = setup();
+
+    expect(await controller.findByReference('PAY-9')).toBe('payment-with-history');
+    expect(find.execute).toHaveBeenCalledWith('PAY-9');
   });
 
   it('a biller callback with the right secret is accepted', async () => {
@@ -126,6 +135,71 @@ describe('GetPaymentUsecase', () => {
 
   it('an unknown payment gives Payment not found', async () => {
     await expect(usecase(null).execute(1, 9)).rejects.toThrow(NotFoundException);
+  });
+});
+
+describe('FindPaymentByReferenceUsecase (FR-20)', () => {
+  const refunded = {
+    id: 9,
+    reference: 'PAY-9',
+    idempotencyKey: 'key-9',
+    customer: { id: 1 },
+    agent: null,
+    service: { id: 2 },
+    accountNumber: 'ACC123',
+    billReference: null,
+    billAmount: '999.00',
+    feeAmount: '2.50',
+    totalAmount: '1001.50',
+    commissionAmount: '0.00',
+    status: PaymentStatus.REFUNDED,
+    failureReason: 'The amount is higher than your water bill',
+    retryCount: 0,
+    unknownAt: null,
+    nextRetryAt: null,
+    statusHistory: [
+      { fromStatus: null, toStatus: PaymentStatus.INITIATED, reason: 'Payment initiated', changedAt: new Date('2026-12-15T10:00:00Z') },
+      { fromStatus: PaymentStatus.INITIATED, toStatus: PaymentStatus.FUNDS_HELD, reason: 'Required funds held', changedAt: new Date('2026-12-15T10:00:01Z') },
+      { fromStatus: PaymentStatus.FUNDS_HELD, toStatus: PaymentStatus.SENT_TO_BILLER, reason: 'Payment sent to biller', changedAt: new Date('2026-12-15T10:00:02Z') },
+      { fromStatus: PaymentStatus.SENT_TO_BILLER, toStatus: PaymentStatus.FAILED, reason: 'The amount is higher than your water bill', changedAt: new Date('2026-12-15T10:00:04Z') },
+      { fromStatus: PaymentStatus.FAILED, toStatus: PaymentStatus.REFUNDED, reason: 'Held funds released', changedAt: new Date('2026-12-15T10:00:05Z') },
+    ],
+  };
+
+  it('support sees the payment and every step it went through, oldest first', async () => {
+    const payments = { findOne: vi.fn().mockResolvedValue(refunded) };
+
+    const result = await new FindPaymentByReferenceUsecase(payments as never).execute(' PAY-9 ');
+
+    expect(payments.findOne).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { reference: 'PAY-9' },
+        order: { statusHistory: { changedAt: 'ASC', id: 'ASC' } },
+      }),
+    );
+    expect(result).toMatchObject({ reference: 'PAY-9', status: 'Refunded', customerId: 1 });
+    expect(result.history.map((step) => step.toStatus)).toEqual([
+      'Initiated',
+      'FundsHeld',
+      'SentToBiller',
+      'Failed',
+      'Refunded',
+    ]);
+    expect(result.history[3].reason).toBe('The amount is higher than your water bill');
+  });
+
+  it('shows the agent when an agent made the payment', async () => {
+    const payments = { findOne: vi.fn().mockResolvedValue({ ...refunded, agent: { id: 7 } }) };
+
+    expect((await new FindPaymentByReferenceUsecase(payments as never).execute('PAY-9')).agentId).toBe(7);
+  });
+
+  it('an unknown reference gives Payment not found', async () => {
+    const payments = { findOne: vi.fn().mockResolvedValue(null) };
+
+    await expect(new FindPaymentByReferenceUsecase(payments as never).execute('PAY-NOPE')).rejects.toThrow(
+      NotFoundException,
+    );
   });
 });
 

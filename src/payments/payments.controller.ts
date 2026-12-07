@@ -46,6 +46,12 @@ export class PaymentsController {
     return this.payments.initiate(customerId, body, idempotencyKey, agentId);
   }
 
+  @Get('reference/:reference')
+  @Authorize(ROLES.SUPPORT_EMPLOYEE, ROLES.ADMIN)
+  findByReference(@Param('reference') reference: string) {
+    return this.payments.findByReference(reference);
+  }
+
   @Get(':id')
   @Authorize(ROLES.USER, ROLES.AGENT, ROLES.ADMIN, ROLES.SUPPORT_EMPLOYEE)
   getOne(

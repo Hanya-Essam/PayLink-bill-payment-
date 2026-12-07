@@ -5,6 +5,8 @@ import { PaymentResponseDto } from './dtos/payment-response.dto.js';
 import { InitiatePaymentUsecase } from './usecases/initiate-payment.usecase.js';
 import { ResolvePaymentUsecase } from './usecases/resolve-payment.usecase.js';
 import { GetPaymentUsecase } from './usecases/get-payment.usecase.js';
+import { FindPaymentByReferenceUsecase } from './usecases/find-payment-by-reference.usecase.js';
+import { PaymentWithHistoryDto } from './dtos/payment-with-history.dto.js';
 
 @Injectable()
 export class PaymentsService {
@@ -12,6 +14,7 @@ export class PaymentsService {
     private readonly initiatePayment: InitiatePaymentUsecase,
     private readonly resolvePayment: ResolvePaymentUsecase,
     private readonly getPayment: GetPaymentUsecase,
+    private readonly findPaymentByReference: FindPaymentByReferenceUsecase,
   ) {}
 
   initiate(
@@ -30,6 +33,10 @@ export class PaymentsService {
 
   getById(customerId: number, paymentId: number): Promise<PaymentResponseDto> {
     return this.getPayment.execute(customerId, paymentId);
+  }
+
+  findByReference(reference: string): Promise<PaymentWithHistoryDto> {
+    return this.findPaymentByReference.execute(reference);
   }
 
   callback(body: PaymentCallbackDto): Promise<PaymentResponseDto> {
