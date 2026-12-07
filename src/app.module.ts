@@ -8,6 +8,7 @@ import { FeesModule } from './fees/fees.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { BillerIntegrationModule } from './biller-integration/biller-integration.module.js';
+import { AuditModule } from './audit/audit.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { BillerIntegrationModule } from './biller-integration/biller-integration
     NotificationsModule,
     PaymentsModule,
     BillerIntegrationModule,
+    AuditModule,
   ],
   controllers: [],
   providers: [],
