@@ -1,5 +1,4 @@
-import type { BillerAdapter, PayOutcome, PayRequest } from '../interfaces/biller-adapter.interface.js';
-
+import type { BillerAdapter, PayOutcome, PayRequest, QueryResult } from '../interfaces/biller-adapter.interface.js';
 export const AQUACO_ERRORS: Record<string, string> = {
   E102: 'The amount is higher than your water bill',
   E103: 'Your water account is suspended',
@@ -36,8 +35,16 @@ export class AquaCoAdapter implements BillerAdapter {
       return { result: 'TIMEOUT' };
     }
   }
-
+  async query(reference: string): Promise<QueryResult> {
+    try {
+      const xml = await this.send(`<QueryPayment><TransactionRef>${reference}</TransactionRef></QueryPayment>`);
+      return this.readTag(xml, 'Status') === 'PAID' ? 'CONFIRMED' : 'NOT_FOUND';
+    } catch {
+      return 'UNREACHABLE';
+    }
+  }
   private async send(inside: string): Promise<string> {
+    
     const response = await fetch(`${this.baseUrl}/soap`, {
       method: 'POST',
       headers: { 'content-type': 'text/xml' },

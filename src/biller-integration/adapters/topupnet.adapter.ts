@@ -1,5 +1,4 @@
-import type { BillerAdapter, PayOutcome, PayRequest } from '../interfaces/biller-adapter.interface.js';
-
+import type { BillerAdapter, PayOutcome, PayRequest, QueryResult } from '../interfaces/biller-adapter.interface.js';
 export interface CallbackResult {
   reference: string;
   outcome: 'CONFIRMED' | 'REFUSED';
@@ -40,7 +39,20 @@ export class TopUpNetAdapter implements BillerAdapter {
       return { result: 'TIMEOUT' };
     }
   }
-
+  async query(reference: string): Promise<QueryResult> {
+    try {
+      const response = await fetch(`${this.baseUrl}/topups/${reference}`, {
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+      const body = await response.json();
+      if (body.status === 'SUCCESS') return 'CONFIRMED';
+      if (body.status === 'FAILURE') return 'REFUSED';
+      if (body.status === 'PENDING') return 'PENDING';
+      return 'NOT_FOUND';
+    } catch {
+      return 'UNREACHABLE';
+    }
+  }
   decodeCallback(body: { reference?: string; result?: string; reason?: string }): CallbackResult {
     const success = body.result === 'SUCCESS' || body.result === 'COMPLETED';
     const failure = body.result === 'FAILURE' || body.result === 'FAILED';

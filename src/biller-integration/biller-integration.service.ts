@@ -1,8 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { BillerAdapterFactory } from './adapters/biller-adapter.factory.js';
-import type { PayOutcome } from './interfaces/biller-adapter.interface.js';
-
+import type { PayOutcome, QueryResult } from './interfaces/biller-adapter.interface.js';
 // PayLink keeps one account number per payment; each biller calls that field differently.
 const ACCOUNT_FIELD: Record<string, string> = {
   ELECTROCO: 'meterNumber',
@@ -46,5 +45,10 @@ export class BillerIntegrationService {
     const code = billerName.toUpperCase();
     const field = ACCOUNT_FIELD[code] ?? 'accountNumber';
     return this.pay(code, reference, { [field]: accountNumber }, amount);
+
+  }
+  
+  queryPayment(billerName: string, reference: string): Promise<QueryResult> {
+    return this.factory.get(billerName.toUpperCase()).query(reference);
   }
 }
