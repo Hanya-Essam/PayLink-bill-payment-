@@ -19,6 +19,7 @@ import { PaymentRetryService } from './services/payment-retry.service.js';
 import { PaymentAuditService } from './services/payment-audit.service.js';
 import { BillerIntegrationModule } from '../biller-integration/biller-integration.module.js';
 import { CommandInvoker } from './commands/command-invoker.js';
+import { FraudModule } from '../fraud/fraud.module.js';
 @Module({
   imports: [
     ScheduleModule.forRoot(),
@@ -34,6 +35,7 @@ import { CommandInvoker } from './commands/command-invoker.js';
     NotificationsModule,
     CatalogModule,
     BillerIntegrationModule,
+    FraudModule,
   ],
   controllers: [PaymentsController],
   providers: [

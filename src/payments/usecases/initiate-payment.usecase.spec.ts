@@ -31,6 +31,13 @@ function setup(amount = '350.00') {
   };
   const ledger = { hold: vi.fn().mockResolvedValue(undefined) };
   const billers = { payAccount: vi.fn() };
+  const fraud = {
+    check: vi.fn(async (_customer: unknown, billAmount: string) =>
+      Number(billAmount) < 5
+        ? { allowed: false, reason: 'Payment amount must be at least 5.00 EGP' }
+        : { allowed: true },
+    ),
+  };
   const resolvePayment = {
     complete: vi.fn().mockResolvedValue({ status: PaymentStatus.COMPLETED }),
     fail: vi.fn().mockResolvedValue({ status: PaymentStatus.REFUNDED }),
@@ -46,9 +53,10 @@ function setup(amount = '350.00') {
     ledger as never,
     billers as never,
     resolvePayment as never,
+    fraud as never,
   );
   const body = { serviceId: 1, accountNumber: '12345', amount } as never;
-  return { usecase, body, billers, resolvePayment, ledger };
+  return { usecase, body, billers, resolvePayment, ledger, fraud };
 }
 
 describe('InitiatePaymentUsecase: payments really call the billers', () => {
@@ -104,12 +112,14 @@ describe('InitiatePaymentUsecase: payments really call the billers', () => {
     expect(resolvePayment.fail).not.toHaveBeenCalled();
   });
 
-  it('a rejected payment never reaches the biller', async () => {
-    const { usecase, body, billers, ledger } = setup('4.00');
+  it('a payment the fraud checks refuse is Rejected and never reaches the biller', async () => {
+    const { usecase, body, billers, ledger, fraud } = setup('4.00');
 
     const result = await usecase.execute(1, body, 'key-6');
 
+    expect(fraud.check).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }), '4.00', '352.50');
     expect(result.status).toBe(PaymentStatus.REJECTED);
+    expect(result.failureReason).toBe('Payment amount must be at least 5.00 EGP');
     expect(ledger.hold).not.toHaveBeenCalled();
     expect(billers.payAccount).not.toHaveBeenCalled();
   });

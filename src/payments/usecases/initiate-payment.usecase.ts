@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { MoreThanOrEqual, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { randomUUID } from 'node:crypto';
 import { Customer } from '../../customers/entities/customer.entity.js';
 import { Service } from '../../catalog/entities/service.entity.js';
@@ -19,6 +19,7 @@ import { PaymentStatusHistory } from '../entities/payment-status-history.entity.
 import { BillerIntegrationService } from '../../biller-integration/biller-integration.service.js';
 import { ResolvePaymentUsecase } from './resolve-payment.usecase.js';
 import { PaymentStateFactory } from '../state/payment-state.js';
+import { FraudService } from '../../fraud/fraud.service.js';
 @Injectable()
 export class InitiatePaymentUsecase {
   constructor(
@@ -34,6 +35,7 @@ export class InitiatePaymentUsecase {
     private readonly ledger: WalletLedgerService,
     private readonly billers: BillerIntegrationService,
     private readonly resolvePayment: ResolvePaymentUsecase,
+    private readonly fraud: FraudService,
   ) {}
   async execute(
     customerId: number,
@@ -100,9 +102,9 @@ export class InitiatePaymentUsecase {
     await this.payments.save(payment);
     await this.recordTransition(payment, null, PaymentStatus.INITIATED, 'Payment initiated');
 
-    const rejection = await this.getRejectionReason(customer, payment);
-    if (rejection) {
-      return this.reject(payment, rejection);
+    const decision = await this.fraud.check(customer, payment.billAmount, payment.totalAmount);
+    if (!decision.allowed) {
+      return this.reject(payment, decision.reason);
     }
 
     try {
@@ -165,64 +167,6 @@ export class InitiatePaymentUsecase {
       throw new NotFoundException('Agent not found');
     }
     return agent;
-  }
-
-  private async getRejectionReason(
-    customer: Customer,
-    payment: Payment,
-  ): Promise<string | null> {
-    const amountMinor = parseDecimalToMinorUnits(payment.billAmount);
-    if (amountMinor < 500n) {
-      return 'Payment amount must be at least 5.00 EGP';
-    }
-    if (amountMinor > 1_000_000n) {
-      return 'Payment amount must not exceed 10,000.00 EGP';
-    }
-    if (customer.isBlocked) {
-      if (customer.blockedUntil && customer.blockedUntil > new Date()) {
-        return 'Customer account is temporarily blocked';
-      }
-      customer.isBlocked = false;
-      customer.blockedUntil = null;
-      await this.customers.save(customer);
-    }
-
-    const totalToday = await this.payments
-      .createQueryBuilder('payment')
-      .select('COALESCE(SUM(payment.totalAmount), 0)', 'total')
-      .where('payment.customerId = :customerId', { customerId: customer.id })
-      .andWhere('payment.createdAt >= :start', {
-        start: new Date(new Date().setHours(0, 0, 0, 0)),
-      })
-      .andWhere('payment.status IN (:...statuses)', {
-        statuses: [
-          PaymentStatus.FUNDS_HELD,
-          PaymentStatus.SENT_TO_BILLER,
-          PaymentStatus.COMPLETED,
-          PaymentStatus.UNKNOWN,
-        ],
-      })
-      .getRawOne<{ total: string }>();
-    const usedMinor = parseDecimalToMinorUnits(totalToday?.total ?? '0');
-    const requestedMinor = parseDecimalToMinorUnits(payment.totalAmount);
-    const dailyLimitMinor = customer.isVerified ? 3_000_000n : 500_000n;
-    if (usedMinor + requestedMinor > dailyLimitMinor) {
-      return 'Payment would exceed the applicable daily limit';
-    }
-
-    const recentAttempts = await this.payments.count({
-      where: {
-        customer: { id: customer.id },
-        createdAt: MoreThanOrEqual(new Date(Date.now() - 60_000)),
-      },
-    });
-    if (recentAttempts > 5) {
-      customer.isBlocked = true;
-      customer.blockedUntil = new Date(Date.now() + 10 * 60_000);
-      await this.customers.save(customer);
-      return 'Too many payment attempts; account is blocked for 10 minutes';
-    }
-    return null;
   }
 
   private async reject(payment: Payment, reason: string): Promise<PaymentResponseDto> {
