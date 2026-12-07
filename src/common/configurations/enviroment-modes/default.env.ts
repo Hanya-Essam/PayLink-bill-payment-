@@ -35,5 +35,6 @@ export const defaultEnv = (): EnviromentInterface => {
     topUpNetUrl: process.env.TOPUPNET_URL ?? 'http://localhost:4003',
     billerTimeoutMs: Number(process.env.BILLER_TIMEOUT_MS ?? 10000),
     publicBaseUrl: process.env.PUBLIC_BASE_URL ?? 'http://localhost:3000',
+    eventBusUrl: process.env.EVENT_BUS_URL || undefined,
   };
 };

@@ -18,4 +18,5 @@ export interface EnviromentInterface {
   topUpNetUrl: string;
   billerTimeoutMs: number;
   publicBaseUrl: string;
+  eventBusUrl?: string;
 }

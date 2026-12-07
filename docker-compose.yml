@@ -2,17 +2,26 @@ services:
   app:
     build: .
     ports: ["3000:3000"]
+    env_file:
+      - path: .env
+        required: false
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       POSTGRESS_URI: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-      NODE_ENV: ${NODE_ENV}
-      PORT: ${PORT}
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${PORT:-3000}
       BILLER_CALLBACK_SECRET: ${BILLER_CALLBACK_SECRET}
       ELECTROCO_URL: http://mock-billers:4001
       AQUACO_URL: http://mock-billers:4002
       TOPUPNET_URL: http://mock-billers:4003
       PUBLIC_BASE_URL: http://app:3000
-    depends_on: [db, mock-billers]
+      EVENT_BUS_URL: amqp://${RABBITMQ_USER:-paylink}:${RABBITMQ_PASSWORD:-paylink}@rabbitmq:5672
+    depends_on:
+      db:
+        condition: service_started
+      mock-billers:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
 
   db:
     image: postgres:18-alpine
@@ -28,6 +37,18 @@ services:
     ports: ["4001:4001", "4002:4002", "4003:4003"]
     environment:
       BILLER_CALLBACK_SECRET: ${BILLER_CALLBACK_SECRET}
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports: ["5672:5672", "15672:15672"]
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-paylink}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-paylink}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
 volumes:
   db-data:

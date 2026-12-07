@@ -11,13 +11,13 @@ import { GetPaymentUsecase } from './usecases/get-payment.usecase.js';
 import { FindPaymentByReferenceUsecase } from './usecases/find-payment-by-reference.usecase.js';
 import { WalletsModule } from '../wallets/wallets.module.js';
 import { FeesModule } from '../fees/fees.module.js';
-import { NotificationsModule } from '../notifications/notifications.module.js';
 import { CatalogModule } from '../catalog/catalog.module.js';
 import { Customer } from '../customers/entities/customer.entity.js';
 import { Service } from '../catalog/entities/service.entity.js';
 import { PaymentAuditLog } from './entities/audit-log.entity.js';
 import { PaymentRetryService } from './services/payment-retry.service.js';
 import { PaymentAuditService } from './services/payment-audit.service.js';
+import { PaymentEventsPublisher } from './services/payment-events.publisher.js';
 import { BillerIntegrationModule } from '../biller-integration/biller-integration.module.js';
 import { CommandInvoker } from './commands/command-invoker.js';
 import { FraudModule } from '../fraud/fraud.module.js';
@@ -33,7 +33,6 @@ import { FraudModule } from '../fraud/fraud.module.js';
     ]),
     WalletsModule,
     FeesModule,
-    NotificationsModule,
     CatalogModule,
     BillerIntegrationModule,
     FraudModule,
@@ -47,6 +46,7 @@ import { FraudModule } from '../fraud/fraud.module.js';
     FindPaymentByReferenceUsecase,
     PaymentRetryService,
     PaymentAuditService,
+    PaymentEventsPublisher,
     CommandInvoker,
   ],
   exports: [PaymentsService],

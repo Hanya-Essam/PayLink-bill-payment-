@@ -9,10 +9,13 @@ import { NotificationsModule } from './notifications/notifications.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { BillerIntegrationModule } from './biller-integration/biller-integration.module.js';
 import { AuditModule } from './audit/audit.module.js';
+import { EventsModule } from './events/events.module.js';
+import { ReconciliationModule } from './reconciliation/reconciliation.module.js';
 
 @Module({
   imports: [
     CoreModule,
+    EventsModule,
     CustomersModule,
     WalletsModule,
     AuthModule,
@@ -22,6 +25,7 @@ import { AuditModule } from './audit/audit.module.js';
     PaymentsModule,
     BillerIntegrationModule,
     AuditModule,
+    ReconciliationModule,
   ],
   controllers: [],
   providers: [],

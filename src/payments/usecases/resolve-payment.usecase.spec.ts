@@ -19,16 +19,16 @@ function setup(status: PaymentStatus) {
   const payments = { findOne: vi.fn().mockResolvedValue(payment), save: vi.fn().mockResolvedValue(undefined) };
   const history = { create: vi.fn((data) => data), save: vi.fn().mockResolvedValue(undefined) };
   const ledger = { capture: vi.fn(), release: vi.fn(), topUp: vi.fn() };
-  const publisher = { paymentCompleted: vi.fn(), paymentFailed: vi.fn(), paymentUnknown: vi.fn() };
+  const events = { completed: vi.fn(), failed: vi.fn(), unknown: vi.fn() };
   const audit = { record: vi.fn() };
   const usecase = new ResolvePaymentUsecase(
     payments as never,
     history as never,
     ledger as never,
-    publisher as never,
+    events as never,
     audit as never,
   );
-  return { usecase, payment, ledger, audit };
+  return { usecase, payment, ledger, audit, events };
 }
 
 describe('ResolvePaymentUsecase follows the payment life cycle', () => {

@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { PaymentLifecyclePublisher } from '../../notifications/services/payment-notification-publisher.js';
 import { WalletLedgerService } from '../../wallets/services/wallet-ledger.service.js';
 import { WalletTopUpSource } from '../../wallets/entities/wallet-ledger-entry.entity.js';
 import { formatMinorUnits, parseDecimalToMinorUnits } from '../../wallets/utils/money.util.js';
@@ -10,6 +9,7 @@ import { PaymentResponseDto } from '../dtos/payment-response.dto.js';
 import { Payment, PaymentStatus } from '../entities/payment.entity.js';
 import { PaymentStatusHistory } from '../entities/payment-status-history.entity.js';
 import { PaymentAuditService } from '../services/payment-audit.service.js';
+import { PaymentEventsPublisher } from '../services/payment-events.publisher.js';
 import { PaymentStateFactory } from '../state/payment-state.js';
 @Injectable()
 export class ResolvePaymentUsecase {
@@ -19,7 +19,7 @@ export class ResolvePaymentUsecase {
     @InjectRepository(PaymentStatusHistory)
     private readonly history: Repository<PaymentStatusHistory>,
     private readonly ledger: WalletLedgerService,
-    private readonly publisher: PaymentLifecyclePublisher,
+    private readonly events: PaymentEventsPublisher,
     private readonly audit: PaymentAuditService,
   ) {}
 
@@ -46,7 +46,7 @@ export class ResolvePaymentUsecase {
         payment.id,
         payment.customer.id,
       );
-      this.publishUnknown(payment);
+      await this.events.unknown(payment);
     }
     return this.toResponse(payment);
   }
@@ -57,7 +57,7 @@ export class ResolvePaymentUsecase {
     }
     const payment = await this.payments.findOne({
       where: body.paymentId ? { id: body.paymentId } : { reference: body.reference },
-      relations: { customer: true, agent: true, service: true },
+      relations: { customer: true, agent: true, service: { biller: true } },
     });
     if (!payment) {
       throw new NotFoundException('Payment not found');
@@ -115,13 +115,7 @@ export class ResolvePaymentUsecase {
       payment.id,
       payment.agent?.id ?? payment.customer.id,
     );
-    this.publisher.paymentCompleted({
-      customerId: payment.customer.id,
-      paymentId: payment.id,
-      phoneNumber: payment.customer.phoneNumber,
-      emailAddress: payment.customer.email,
-      message: `Payment ${payment.reference} completed.`,
-    });
+    await this.events.completed(payment);
     return this.toResponse(payment);
   }
 
@@ -147,20 +141,14 @@ export class ResolvePaymentUsecase {
       payment.id,
       payment.agent?.id ?? payment.customer.id,
     );
-    this.publisher.paymentFailed({
-      customerId: payment.customer.id,
-      paymentId: payment.id,
-      phoneNumber: payment.customer.phoneNumber,
-      emailAddress: payment.customer.email,
-      message: `Payment ${payment.reference} failed. Held funds were released.`,
-    });
+    await this.events.failed(payment);
     return this.toResponse(payment);
   }
 
   private async find(paymentId: number): Promise<Payment> {
     const payment = await this.payments.findOne({
       where: { id: paymentId },
-      relations: { customer: true, agent: true, service: true },
+      relations: { customer: true, agent: true, service: { biller: true } },
     });
     if (!payment) {
       throw new NotFoundException('Payment not found');
@@ -184,16 +172,6 @@ export class ResolvePaymentUsecase {
         reason,
       }),
     );
-  }
-
-  private publishUnknown(payment: Payment): void {
-    this.publisher.paymentUnknown({
-      customerId: payment.customer.id,
-      paymentId: payment.id,
-      phoneNumber: payment.customer.phoneNumber,
-      emailAddress: payment.customer.email,
-      message: `Payment ${payment.reference} is still being processed.`,
-    });
   }
 
   private toResponse(payment: Payment): PaymentResponseDto {

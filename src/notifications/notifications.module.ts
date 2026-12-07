@@ -12,6 +12,7 @@ import { SmsPaymentNotificationObserver } from './observers/sms-payment-notifica
 import { PushPaymentNotificationObserver } from './observers/push-payment-notification.observer.js';
 import { EmailPaymentNotificationObserver } from './observers/email-payment-notification.observer.js';
 import { PaymentLifecyclePublisher } from './services/payment-notification-publisher.js';
+import { PaymentEventsSubscriber } from './services/payment-events.subscriber.js';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { PaymentLifecyclePublisher } from './services/payment-notification-publi
     SmsPaymentNotificationObserver,
     PushPaymentNotificationObserver,
     EmailPaymentNotificationObserver,
+    PaymentEventsSubscriber,
   ],
   exports: [PaymentLifecyclePublisher],
 })

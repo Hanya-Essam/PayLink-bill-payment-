@@ -20,4 +20,5 @@ export const envSchema = joi.object({
   TOPUPNET_URL: joi.string().uri().optional(),
   BILLER_TIMEOUT_MS: joi.number().integer().positive().optional(),
   PUBLIC_BASE_URL: joi.string().uri().optional(),
+  EVENT_BUS_URL: joi.string().uri({ scheme: ['amqp', 'amqps'] }).allow('').optional(),
 });
