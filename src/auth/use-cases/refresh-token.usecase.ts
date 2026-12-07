@@ -1,13 +1,13 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { RefreshTokenDto } from '../dtos/refresh-token.dto';
-import bcrypt from 'bcryptjs';
 import { JwtService } from '@nestjs/jwt';
 import { Repository } from 'typeorm';
 import { RefreshToken } from '../entities/refresh-token.entity';
 import { GenerateTokenUsecase } from './generate-token.usecase';
 import { plainToInstance } from 'class-transformer';
 import { AuthResponseDto } from '../dtos/auth-response.dto';
+import { tokenMatchesHash } from '../utils/token-hash.util';
 
 @Injectable()
 export class RefreshTokenUsecase {
@@ -35,7 +35,7 @@ export class RefreshTokenUsecase {
     if (!existedRefreshTokenDoc) {
       throw new ForbiddenException('Invalid refresh Token');
     }
-    const isRefreshTokenMatched = await bcrypt.compare(
+    const isRefreshTokenMatched = tokenMatchesHash(
       body.refreshToken,
       existedRefreshTokenDoc.refreshToken,
     );

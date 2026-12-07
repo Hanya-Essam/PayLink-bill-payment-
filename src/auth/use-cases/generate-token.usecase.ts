@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import bcrypt from 'bcryptjs';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { AuthResponseDto } from '../dtos/auth-response.dto';
@@ -7,6 +6,7 @@ import { plainToInstance } from 'class-transformer';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { RefreshToken } from '../entities/refresh-token.entity';
+import { hashToken } from '../utils/token-hash.util';
 
 @Injectable()
 export class GenerateTokenUsecase {
@@ -22,7 +22,7 @@ export class GenerateTokenUsecase {
       { userId, type: 'refreshToken' },
       { expiresIn: this.configService.getOrThrow('refreshTokenExpiration') },
     );
-    const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
+    const hashedRefreshToken = hashToken(refreshToken);
     await this.refreshTokenRepository.upsert(
       { userId, refreshToken: hashedRefreshToken },
       ['userId'],

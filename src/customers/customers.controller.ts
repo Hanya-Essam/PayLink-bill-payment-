@@ -6,6 +6,7 @@ import {
   ParseIntPipe,
   Patch,
 } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
 import { CustomersService } from './customers.service';
 import { CustomerVerificationDto } from './dtos/customer-verification.dto';
 import { CustomerResponseDto } from './dtos/customer-response.dto';
@@ -18,8 +19,15 @@ export class CustomersController {
 
   @Get()
   @Authorize(ROLES.ADMIN, ROLES.SUPPORT_EMPLOYEE)
-  findByEmail(@Body() body: CustomerVerificationDto) {
-    return this.customerService.findByEmail(body.email);
+  async findByEmail(
+    @Body() body: CustomerVerificationDto,
+  ): Promise<CustomerResponseDto | null> {
+    const customer = await this.customerService.findByEmail(body.email);
+    return customer
+      ? plainToInstance(CustomerResponseDto, customer, {
+          excludeExtraneousValues: true,
+        })
+      : null;
   }
 
   @Patch(':id/verify')
