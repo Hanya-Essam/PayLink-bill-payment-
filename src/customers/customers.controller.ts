@@ -41,4 +41,10 @@ export class CustomersController {
   block(@Param('id', ParseIntPipe) id: number): Promise<CustomerResponseDto> {
     return this.customerService.block(id);
   }
+
+  @Patch(':id/unblock')
+  @Authorize(ROLES.SUPPORT_EMPLOYEE)
+  unblock(@Param('id', ParseIntPipe) id: number): Promise<CustomerResponseDto> {
+    return this.customerService.unblock(id);
+  }
 }

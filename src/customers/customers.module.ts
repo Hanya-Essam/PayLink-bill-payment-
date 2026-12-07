@@ -8,6 +8,7 @@ import { CreateCustomerUsecase } from './usecases/create-customer.usecase';
 import { FindCustomerByEmailUsecase } from './usecases/find-customer-by-email.usecase';
 import { VerifyUsecase } from './usecases/verify.usecase';
 import { BlockCustomerUsecase } from './usecases/block-customer.usecase';
+import { UnblockCustomerUsecase } from './usecases/unblock-customer.usecase';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Customer, Wallet])],
@@ -18,6 +19,7 @@ import { BlockCustomerUsecase } from './usecases/block-customer.usecase';
     FindCustomerByEmailUsecase,
     VerifyUsecase,
     BlockCustomerUsecase,
+    UnblockCustomerUsecase,
   ],
   exports: [CustomersService],
 })

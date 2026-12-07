@@ -18,7 +18,10 @@ export class BlockedAccountRule extends FraudRule {
     if (!customer.isBlocked) {
       return null;
     }
-    if (customer.blockedUntil && customer.blockedUntil > now) {
+    if (!customer.blockedUntil) {
+      return 'Customer account is blocked by support';
+    }
+    if (customer.blockedUntil > now) {
       return 'Customer account is temporarily blocked';
     }
     customer.isBlocked = false;

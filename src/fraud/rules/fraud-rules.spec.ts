@@ -72,6 +72,17 @@ describe('BlockedAccountRule', () => {
     expect(customers.save).toHaveBeenCalledWith(expired);
   });
 
+  it('a block by support has no end time: it stays until support unblocks', async () => {
+    const customers = { save: vi.fn() };
+    const blockedBySupport = { id: 1, isBlocked: true, blockedUntil: null };
+
+    expect(
+      await new BlockedAccountRule(customers as never).check(request({ customer: blockedBySupport as never })),
+    ).toEqual({ allowed: false, reason: 'Customer account is blocked by support' });
+    expect(blockedBySupport.isBlocked).toBe(true);
+    expect(customers.save).not.toHaveBeenCalled();
+  });
+
   it('lets a normal customer through without saving anything', async () => {
     const customers = { save: vi.fn() };
 

@@ -5,6 +5,7 @@ import { CreateCustomerUsecase } from './usecases/create-customer.usecase';
 import { FindCustomerByEmailUsecase } from './usecases/find-customer-by-email.usecase';
 import { VerifyUsecase } from './usecases/verify.usecase';
 import { BlockCustomerUsecase } from './usecases/block-customer.usecase';
+import { UnblockCustomerUsecase } from './usecases/unblock-customer.usecase';
 
 @Injectable()
 export class CustomersService {
@@ -13,6 +14,7 @@ export class CustomersService {
     private readonly findCustomerByEmailUsecase: FindCustomerByEmailUsecase,
     private readonly verifyUsecase: VerifyUsecase,
     private readonly blockCustomerUsecase: BlockCustomerUsecase,
+    private readonly unblockCustomerUsecase: UnblockCustomerUsecase,
   ) {}
 
   create(body: CustomerCreationDto): Promise<CustomerResponseDto> {
@@ -29,5 +31,9 @@ export class CustomersService {
 
   block(id: number): Promise<CustomerResponseDto> {
     return this.blockCustomerUsecase.execute(id);
+  }
+
+  unblock(id: number): Promise<CustomerResponseDto> {
+    return this.unblockCustomerUsecase.execute(id);
   }
 }
