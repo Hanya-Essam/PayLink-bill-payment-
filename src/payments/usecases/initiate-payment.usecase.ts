@@ -18,7 +18,7 @@ import { Payment, PaymentStatus } from '../entities/payment.entity.js';
 import { PaymentStatusHistory } from '../entities/payment-status-history.entity.js';
 import { BillerIntegrationService } from '../../biller-integration/biller-integration.service.js';
 import { ResolvePaymentUsecase } from './resolve-payment.usecase.js';
-
+import { PaymentStateFactory } from '../state/payment-state.js';
 @Injectable()
 export class InitiatePaymentUsecase {
   constructor(
@@ -123,7 +123,7 @@ export class InitiatePaymentUsecase {
       throw error;
     }
 
-    payment.status = PaymentStatus.FUNDS_HELD;
+    payment.status = PaymentStateFactory.from(payment.status).moveTo(PaymentStatus.FUNDS_HELD).status;
     await this.payments.save(payment);
     await this.recordTransition(
       payment,
@@ -132,7 +132,7 @@ export class InitiatePaymentUsecase {
       'Required funds held',
     );
 
-    payment.status = PaymentStatus.SENT_TO_BILLER;
+    payment.status = PaymentStateFactory.from(payment.status).moveTo(PaymentStatus.SENT_TO_BILLER).status;
     await this.payments.save(payment);
     await this.recordTransition(
       payment,
@@ -226,7 +226,7 @@ export class InitiatePaymentUsecase {
   }
 
   private async reject(payment: Payment, reason: string): Promise<PaymentResponseDto> {
-    payment.status = PaymentStatus.REJECTED;
+   payment.status = PaymentStateFactory.from(payment.status).moveTo(PaymentStatus.REJECTED).status;
     payment.failureReason = reason;
     await this.payments.save(payment);
     await this.recordTransition(

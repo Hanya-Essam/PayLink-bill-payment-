@@ -10,7 +10,7 @@ import { PaymentResponseDto } from '../dtos/payment-response.dto.js';
 import { Payment, PaymentStatus } from '../entities/payment.entity.js';
 import { PaymentStatusHistory } from '../entities/payment-status-history.entity.js';
 import { PaymentAuditService } from '../services/payment-audit.service.js';
-
+import { PaymentStateFactory } from '../state/payment-state.js';
 @Injectable()
 export class ResolvePaymentUsecase {
   constructor(
@@ -34,10 +34,7 @@ export class ResolvePaymentUsecase {
 
   async unknown(paymentId: number): Promise<PaymentResponseDto> {
     const payment = await this.find(paymentId);
-    if (
-      payment.status === PaymentStatus.SENT_TO_BILLER ||
-      payment.status === PaymentStatus.FUNDS_HELD
-    ) {
+    if (PaymentStateFactory.from(payment.status).canMoveTo(PaymentStatus.UNKNOWN)) {
       const now = new Date();
       payment.unknownAt = now;
       payment.nextRetryAt = new Date(now.getTime() + 60_000);
@@ -87,21 +84,7 @@ export class ResolvePaymentUsecase {
   }
 
   private async transitionToCompleted(payment: Payment): Promise<PaymentResponseDto> {
-    if (
-      payment.status === PaymentStatus.COMPLETED ||
-      payment.status === PaymentStatus.REJECTED ||
-      payment.status === PaymentStatus.REFUNDED
-    ) {
-      return this.toResponse(payment);
-    }
-    if (
-      payment.status !== PaymentStatus.SENT_TO_BILLER &&
-      payment.status !== PaymentStatus.UNKNOWN &&
-      payment.status !== PaymentStatus.FUNDS_HELD
-    ) {
-      return this.toResponse(payment);
-    }
-
+   if (!PaymentStateFactory.from(payment.status).canMoveTo(PaymentStatus.COMPLETED)) { return this.toResponse(payment);  }
     await this.ledger.capture(
       payment.customer.id,
       payment.totalAmount,
@@ -146,21 +129,7 @@ export class ResolvePaymentUsecase {
     payment: Payment,
     reason: string,
   ): Promise<PaymentResponseDto> {
-    if (
-      payment.status === PaymentStatus.FAILED ||
-      payment.status === PaymentStatus.REFUNDED ||
-      payment.status === PaymentStatus.COMPLETED ||
-      payment.status === PaymentStatus.REJECTED
-    ) {
-      return this.toResponse(payment);
-    }
-    if (
-      payment.status !== PaymentStatus.SENT_TO_BILLER &&
-      payment.status !== PaymentStatus.UNKNOWN &&
-      payment.status !== PaymentStatus.FUNDS_HELD
-    ) {
-      return this.toResponse(payment);
-    }
+   if (!PaymentStateFactory.from(payment.status).canMoveTo(PaymentStatus.FAILED)) {  return this.toResponse(payment);  }
 
     await this.ledger.release(
       payment.customer.id,
@@ -205,7 +174,7 @@ export class ResolvePaymentUsecase {
     reason: string,
   ): Promise<void> {
     const fromStatus = payment.status;
-    payment.status = status;
+   payment.status = PaymentStateFactory.from(fromStatus).moveTo(status).status;
     await this.payments.save(payment);
     await this.history.save(
       this.history.create({
