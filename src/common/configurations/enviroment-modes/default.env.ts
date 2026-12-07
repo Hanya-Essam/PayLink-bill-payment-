@@ -30,5 +30,10 @@ export const defaultEnv = (): EnviromentInterface => {
     smtpFromEmail: process.env.SMTP_FROM_EMAIL,
     smtpFromName: process.env.SMTP_FROM_NAME,
     billerCallbackSecret: process.env.BILLER_CALLBACK_SECRET,
+    electroCoUrl: process.env.ELECTROCO_URL ?? 'http://localhost:4001',
+    aquaCoUrl: process.env.AQUACO_URL ?? 'http://localhost:4002',
+    topUpNetUrl: process.env.TOPUPNET_URL ?? 'http://localhost:4003',
+    billerTimeoutMs: Number(process.env.BILLER_TIMEOUT_MS ?? 10000),
+    publicBaseUrl: process.env.PUBLIC_BASE_URL ?? 'http://localhost:3000',
   };
 };

@@ -8,5 +8,7 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
+    // Start the fake billers before the tests, stop them after
+    globalSetup: ['./test/global-setup.ts'],
   },
 });

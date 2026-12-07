@@ -7,7 +7,12 @@ services:
       POSTGRESS_URI: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       NODE_ENV: ${NODE_ENV}
       PORT: ${PORT}
-    depends_on: [db]
+      BILLER_CALLBACK_SECRET: ${BILLER_CALLBACK_SECRET}
+      ELECTROCO_URL: http://mock-billers:4001
+      AQUACO_URL: http://mock-billers:4002
+      TOPUPNET_URL: http://mock-billers:4003
+      PUBLIC_BASE_URL: http://app:3000
+    depends_on: [db, mock-billers]
 
   db:
     image: postgres:18-alpine
@@ -17,6 +22,12 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     volumes: ["db-data:/var/lib/postgresql"]
+
+  mock-billers:
+    build: ./mock-billers
+    ports: ["4001:4001", "4002:4002", "4003:4003"]
+    environment:
+      BILLER_CALLBACK_SECRET: ${BILLER_CALLBACK_SECRET}
 
 volumes:
   db-data:

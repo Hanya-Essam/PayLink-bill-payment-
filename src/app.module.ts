@@ -7,6 +7,8 @@ import { CatalogModule } from './catalog/catalog.module.js';
 import { FeesModule } from './fees/fees.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
+import { BillerIntegrationModule } from './biller-integration/biller-integration.module.js';
+
 @Module({
   imports: [
     CoreModule,
@@ -17,6 +19,7 @@ import { PaymentsModule } from './payments/payments.module.js';
     FeesModule,
     NotificationsModule,
     PaymentsModule,
+    BillerIntegrationModule,
   ],
   controllers: [],
   providers: [],

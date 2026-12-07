@@ -15,4 +15,9 @@ export const envSchema = joi.object({
   SMTP_FROM_EMAIL: joi.string().email().allow('').optional(),
   SMTP_FROM_NAME: joi.string().allow('').optional(),
   BILLER_CALLBACK_SECRET: joi.string().allow('').optional(),
+  ELECTROCO_URL: joi.string().uri().optional(),
+  AQUACO_URL: joi.string().uri().optional(),
+  TOPUPNET_URL: joi.string().uri().optional(),
+  BILLER_TIMEOUT_MS: joi.number().integer().positive().optional(),
+  PUBLIC_BASE_URL: joi.string().uri().optional(),
 });

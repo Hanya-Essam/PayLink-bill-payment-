@@ -13,4 +13,9 @@ export interface EnviromentInterface {
   smtpFromEmail?: string;
   smtpFromName?: string;
   billerCallbackSecret?: string;
+    electroCoUrl: string;
+  aquaCoUrl: string;
+  topUpNetUrl: string;
+  billerTimeoutMs: number;
+  publicBaseUrl: string;
 }
