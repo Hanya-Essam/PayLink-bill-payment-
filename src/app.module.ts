@@ -11,6 +11,7 @@ import { BillerIntegrationModule } from './biller-integration/biller-integration
 import { AuditModule } from './audit/audit.module.js';
 import { EventsModule } from './events/events.module.js';
 import { ReconciliationModule } from './reconciliation/reconciliation.module.js';
+import { HealthModule } from './health/health.module.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { ReconciliationModule } from './reconciliation/reconciliation.module.js'
     BillerIntegrationModule,
     AuditModule,
     ReconciliationModule,
+    HealthModule,
   ],
   controllers: [],
   providers: [],

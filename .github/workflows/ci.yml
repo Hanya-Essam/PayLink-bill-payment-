@@ -27,5 +27,50 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Test
-        run: npm test
+      - name: Test with coverage (fails below 70%)
+        run: npm run test:cov
+
+      - name: Coverage report in the job summary
+        if: always()
+        run: node scripts/coverage-summary.mjs
+
+      - name: Keep the HTML coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+
+      - name: Build the Docker images
+        run: docker compose build
+        env:
+          POSTGRES_USER: paylink
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: paylink
+          BILLER_CALLBACK_SECRET: ci-only
+
+  deploy:
+    # Only after a push to main, and only if every check above passed.
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # The team laptop, registered as a GitHub self-hosted runner (see docs/deployment.md).
+    runs-on: [self-hosted, paylink-laptop]
+    concurrency: deploy-local
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v5
+
+      - name: Deploy the full stack, run the health check, roll back if it fails
+        run: node scripts/deploy.mjs
+        env:
+          NODE_ENV: development
+          PORT: 3000
+          EXPIRES_IN: 1h
+          REFRESH_TOKEN_EXPIRATION: 7d
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          BILLER_CALLBACK_SECRET: ${{ secrets.BILLER_CALLBACK_SECRET }}
+          ELECTROCO_SIGNING_SECRET: ${{ secrets.ELECTROCO_SIGNING_SECRET }}
