@@ -1,7 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EventBus } from '../../events/event-bus.js';
-import { PAYMENT_EVENTS, PaymentEvent, PaymentEventTopic } from '../../events/payment-events.js';
+import {
+  PAYMENT_EVENTS,
+  PaymentEvent,
+  PaymentEventTopic,
+} from '../../events/payment-events.js';
 import { Payment } from '../entities/payment.entity.js';
+import { PAYMENT_MESSAGES } from './payment-messages.js';
 
 @Injectable()
 export class PaymentEventsPublisher {
@@ -10,7 +15,12 @@ export class PaymentEventsPublisher {
   constructor(private readonly bus: EventBus) {}
 
   completed(payment: Payment): Promise<void> {
-    return this.publish(PAYMENT_EVENTS.COMPLETED, payment, 'Completed', `Payment ${payment.reference} completed.`);
+    return this.publish(
+      PAYMENT_EVENTS.COMPLETED,
+      payment,
+      'Completed',
+      PAYMENT_MESSAGES.completed(payment),
+    );
   }
 
   failed(payment: Payment): Promise<void> {
@@ -18,7 +28,7 @@ export class PaymentEventsPublisher {
       PAYMENT_EVENTS.FAILED,
       payment,
       'Failed',
-      `Payment ${payment.reference} failed. Held funds were released.`,
+      PAYMENT_MESSAGES.failed(payment),
     );
   }
 
@@ -27,7 +37,7 @@ export class PaymentEventsPublisher {
       PAYMENT_EVENTS.UNKNOWN,
       payment,
       'Unknown',
-      `Payment ${payment.reference} is still being processed.`,
+      PAYMENT_MESSAGES.unknown(payment),
     );
   }
 
@@ -54,7 +64,9 @@ export class PaymentEventsPublisher {
     try {
       await this.bus.publish(topic, event);
     } catch (error) {
-      this.logger.error(`Could not publish ${topic} for ${payment.reference}: ${String(error)}`);
+      this.logger.error(
+        `Could not publish ${topic} for ${payment.reference}: ${String(error)}`,
+      );
     }
   }
 }

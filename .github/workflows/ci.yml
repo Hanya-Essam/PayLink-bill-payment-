@@ -8,6 +8,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    # A real PostgreSQL for the integration (e2e) tests
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: paylink
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: paylink
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U paylink"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - name: Get the code
         uses: actions/checkout@v5
@@ -29,6 +44,13 @@ jobs:
 
       - name: Test with coverage (fails below 70%)
         run: npm run test:cov
+
+      - name: Integration tests (API + real database)
+        run: npm run test:e2e
+        env:
+          POSTGRES_USER: paylink
+          POSTGRES_PASSWORD: ci-only
+          E2E_DB_HOST: localhost:5432
 
       - name: Coverage report in the job summary
         if: always()

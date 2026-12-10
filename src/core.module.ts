@@ -1,9 +1,9 @@
-import { join } from 'node:path';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule, type TypeOrmModuleOptions } from '@nestjs/typeorm';
 import configMapping from './common/configurations/config-mapping';
 import { envSchema } from './common/configurations/env-schema-validation';
+import { migrations } from './database/migrations/index.js';
 
 @Module({
   imports: [
@@ -21,7 +21,7 @@ import { envSchema } from './common/configurations/env-schema-validation';
         autoLoadEntities: true,
         // The schema comes only from the migrations in src/database/migrations.
         synchronize: false,
-        migrations: [join(__dirname, 'database', 'migrations', '*.js')],
+        migrations,
         migrationsRun: true,
       }),
     }),

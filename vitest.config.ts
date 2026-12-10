@@ -13,7 +13,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.spec.ts', 'src/main.ts'],
+      // Migrations are schema files, checked by the e2e tests instead.
+      exclude: ['src/**/*.spec.ts', 'src/main.ts', 'src/database/**'],
       reporter: ['text-summary', 'json-summary', 'html'],
       // The brief asks for more than 70%: the pipeline fails below this.
       thresholds: { lines: 70, statements: 70, functions: 70, branches: 60 },
