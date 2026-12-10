@@ -123,4 +123,40 @@ describe('InitiatePaymentUsecase: payments really call the billers', () => {
     expect(ledger.hold).not.toHaveBeenCalled();
     expect(billers.payAccount).not.toHaveBeenCalled();
   });
+
+  it('hard case 1: the same payment sent twice returns the first result, with one charge', async () => {
+    const { usecase, body, billers, ledger } = setup();
+    const first = {
+      id: 7,
+      reference: 'PAY-7',
+      idempotencyKey: 'key-7',
+      customer: { id: 1 },
+      agent: null,
+      service: { id: 1 },
+      accountNumber: '12345',
+      billAmount: '350.00',
+      status: PaymentStatus.COMPLETED,
+    };
+    (usecase as unknown as { payments: { findOne: ReturnType<typeof vi.fn> } }).payments.findOne.mockResolvedValueOnce(first);
+
+    const result = await usecase.execute(1, body, 'key-7');
+
+    expect(result).toMatchObject({ id: 7, reference: 'PAY-7', status: PaymentStatus.COMPLETED });
+    expect(ledger.hold).not.toHaveBeenCalled();
+    expect(billers.payAccount).not.toHaveBeenCalled();
+  });
+
+  it('the same key reused for a different payment is refused', async () => {
+    const { usecase, body } = setup();
+    const other = {
+      id: 8,
+      customer: { id: 1 },
+      service: { id: 1 },
+      accountNumber: '99999',
+      billAmount: '350.00',
+    };
+    (usecase as unknown as { payments: { findOne: ReturnType<typeof vi.fn> } }).payments.findOne.mockResolvedValueOnce(other);
+
+    await expect(usecase.execute(1, body, 'key-8')).rejects.toThrow('Idempotency key was already used for a different payment');
+  });
 });
