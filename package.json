@@ -22,7 +22,10 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "deploy:local": "node scripts/deploy.mjs",
     "rollback": "node scripts/rollback.mjs",
-    "health": "node scripts/health-check.mjs"
+    "health": "node scripts/health-check.mjs",
+    "migration:generate": "npm run build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:generate -d dist/database/data-source.js",
+    "migration:run": "npm run build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js",
+    "migration:revert": "npm run build && node --env-file-if-exists=.env node_modules/typeorm/cli.js migration:revert -d dist/database/data-source.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",

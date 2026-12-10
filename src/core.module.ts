@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule, type TypeOrmModuleOptions } from '@nestjs/typeorm';
@@ -18,7 +19,10 @@ import { envSchema } from './common/configurations/env-schema-validation';
         type: 'postgres',
         url: configService.getOrThrow<string>('postgressUri'),
         autoLoadEntities: true,
-        synchronize: configService.getOrThrow<string>('nodeEnv') === 'development',
+        // The schema comes only from the migrations in src/database/migrations.
+        synchronize: false,
+        migrations: [join(__dirname, 'database', 'migrations', '*.js')],
+        migrationsRun: true,
       }),
     }),
   ],
