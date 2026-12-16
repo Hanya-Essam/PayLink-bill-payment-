@@ -1,6 +1,6 @@
 # PayLink – AI Prompt Log
 
-All prompts were run in **ChatGPT**. Full prompt text for each entry is given in the section "Full Prompts" below the table.
+Phase 1 prompts (P1–P9) were run in **ChatGPT**; their full text is in "Full Prompts" below the table. Phase 2 prompts by Hanya (P10–P20) were run in **Claude** (claude.ai); how they were written and checked is explained in "Phase 2: how we worked with AI".
 
 ## Prompt Log
 
@@ -15,6 +15,34 @@ All prompts were run in **ChatGPT**. Full prompt text for each entry is given in
 | 2026-11-25 | Habiba | Requirements | ChatGPT | P7 – Document decisions that resolve ambiguities | Documented decisions (D-01 onwards) linked to each question, with rationale, a status of Confirmed, Team Assumption or Pending Decision, and the affected stories. | **Accepted:** Unconfirmed items were kept as Pending Decision or Team Assumption instead of being presented as agreed, and no decision contradicted the brief. |
 | 2026-11-24 | Hussien | Design | ChatGPT | P8 – Review the `Payment` class attributes in the domain class diagram | The AI treated `billReference` as a reference to another entity and suggested a separate `Bill` class with an association. | **Fixed:** In our design `billReference` is only an attribute of `Payment` (the reference returned by the biller during bill inquiry). The prompt was rewritten to forbid a `Bill` class. |
 | 2026-11-25 | Hussien | Design | ChatGPT | P9 – Design the domain class structure for services and billers | The AI suggested an abstract `Service` class with `ElectricityService` and `WaterService` subclasses. | **Fixed:** Too complicated for our design. `Service` stays a regular class, and billers are linked to it by association. |
+| 2026-12-06 | Hanya | Implementation | Claude (claude.ai) | P10 – Build the Biller Integration module: one interface, one adapter per biller, mock billers, tests first | A `BillerAdapter` interface (`inquire`, `pay`), ElectroCo/AquaCo/TopUpNet adapters, a factory, a mock server on ports 4001–4003, tests for hard cases 2, 3 and 6. | **Fixed:** the mock server used `require()` and crashed ("require is not defined"); imports without `.js` failed (TS2307). Later we also moved the per-biller field names out of the shared service into each adapter (found by the hard case 8 test, P15). |
+| 2026-12-07 | Hanya | Implementation (TDD) | Claude (claude.ai) | P11 – Payment life cycle with the State pattern, test first | Red tests for every allowed and forbidden move, one class per status, then a refactor of the use cases. | **Fixed:** the refactor instructions joined lines with "/"; typed literally, 2 tests failed. `moveTo()` throws on a forbidden move, which would crash on a duplicate callback (hard case 6), so we check `canMoveTo()` first. |
+| 2026-12-07 | Hanya | Implementation (TDD) | Claude (claude.ai) | P12 – Unknown payments must really be re-queried at the biller (Command pattern) | `RequeryPaymentCommand`, `CommandInvoker`, query routes in the mock billers, retry service using the command. | **Fixed:** the AquaCo query test timed out at 5 s (AquaCo is slow on purpose), so we raised it to 15 s; an old mock server still running on port 4001 made tests fail until we stopped it. |
+| 2026-12-07 | Hanya | Testing | Claude (claude.ai) | P13 – Write tests for the modules Hussein wrote (wallets, fees, catalog, auth, customers, notifications, payments) | Unit tests for each of the teammates' modules. | **Fixed:** the tests found 2 security bugs in the existing code: `GET /customers` returned the password hash, and refresh tokens were compared with bcrypt, which only reads 72 bytes, so old tokens kept working. Both fixed (commit `a2aa51d`). Two of the AI's own tests were wrong (a `beforeEach` that returned the mock, an invalid EventEmitter test) and were fixed or removed. |
+| 2026-12-07 | Hanya | Implementation (TDD) | Claude (claude.ai) | P14 – Fraud checks as a separate module (Chain of Responsibility), test first | Four rules (amount range, blocked account, daily limit, velocity) chained in `FraudService`; payments call it. | **Fixed:** the AI copied an old bug: a support block (no end time) was treated as expired and lifted at the next payment. Found while adding the unblock endpoint (FR-21) and testing in the running app; fixed so that no end time means "blocked by support". |
+| 2026-12-07 | Hanya | Implementation (TDD) | Claude (claude.ai) | P15 – Hard case 8: a new biller must need no change to existing code | A red test with a fake biller (GasCo), then a biller registry. | **Rejected (the AI's earlier claim):** the factory comment said "a new biller = one new class + one line". The red test proved 4 files had to change. We replaced the claim with a registry so the test passes. |
+| 2026-12-07 | Hanya | Architecture | Claude (claude.ai) | P16 – Move Notifications and Reconciliation to asynchronous events (RabbitMQ), with ADRs | An `EventBus` (RabbitMQ and in-memory), a publisher in Payments, subscribers in Notifications and a new Reconciliation module, ADRs 0001–0003. | **Accepted with a known limit:** checked with tests and the running stack. If RabbitMQ is down when a payment finishes, the event is only logged (no outbox); written down as an accepted risk in ADR 0002. |
+| 2026-12-07 | Hanya | Change request | Claude (claude.ai) | P17 – ElectroCo API v2: new paths, new field names, signed requests, change only the integration | Rewrote `electroco.adapter.ts` (v2 paths, HMAC-SHA256 signature), updated the mock and 3 tests. | **Fixed:** lint failed (`no-invalid-fetch-options`) because a body was sent on a GET request; we split the request by method. |
+| 2026-12-10 | Hanya | DevOps | Claude (claude.ai) | P18 – Pipeline: coverage, Docker images, deploy on push to main with health check and rollback | Coverage thresholds, a health endpoint, deploy and rollback scripts for a self-hosted runner, a deployment comparison. | **Fixed:** in production mode the app created no tables (it relied on `synchronize`), so the first deploy would fail. Solved properly in P19 with migrations. |
+| 2026-12-11 | Hanya | Database and testing | Claude (claude.ai) | P19 – Database migrations, and integration tests on a real database | An initial migration for all 14 tables, `synchronize` off, 12 integration tests (real app, real PostgreSQL, mock billers). | **Fixed:** the integration tests found 2 bugs that the AI-written unit tests had missed because they used mocks: an amount like `"100.50"` was refused by the payment request check, and the failure SMS did not say why (hard case 3). Both fixed. |
+| 2026-12-17 | Hanya | Implementation | Claude (claude.ai) | P20 – Fraud limits must be configuration, not code (brief 2.6) | Limits read from `.env` (`FRAUD_*`) with the brief's values as defaults, validated at start-up, with tests. | **Fixed:** the AI's fraud rules in P14 had the limits as constants in the code; found when checking every requirement of the brief against the repository. |
+
+## Phase 2: how we worked with AI
+
+Nobody in the team had written a backend before, so in Phase 2 Hanya talked to Claude in plain,
+informal requests rather than long structured prompts, and could not judge the code only by
+reading it. We therefore judged every answer by evidence, not by trust:
+
+1. **Tests first** where we could (TDD for payment states, the re-query command, fraud and hard case 8).
+2. **Run it:** the app was started and every new endpoint was tried in Swagger.
+3. **The pipeline:** every push runs build, lint, 322 unit tests with coverage, 12 integration tests on a real
+   database and the Docker build. Nothing was kept unless it was green.
+4. **Check against the brief:** at the end we went through the brief line by line and listed the evidence for
+   each requirement. This found the missing migrations, integration tests and configurable limits (P19, P20).
+
+The entries P10–P20 record the real request, what came back and what we changed. The section
+"Prompts That Were Wrong and Then Fixed" gives five of them with the informal prompt we actually used
+and the structured prompt we would use now.
 
 ---
 
@@ -493,3 +521,133 @@ Revise the design by keeping `Service` as a regular, non-abstract class. Do not 
 The `Service` class remained a regular class, associated with `Biller` and `Payment`.
 
 **Verdict:** Fixed.
+
+---
+
+### Example 3 – Fraud rules copied an old bug (P14, Hanya)
+
+**Initial Prompt (informal, as used):**
+
+What is the fraud module? Take me step by step through it, then build it with tests first.
+
+**First AI Answer (Incorrect):**
+
+The fraud chain kept the original blocked-account logic: if `blockedUntil` was empty, the block was treated as over and the customer was unblocked at the next payment.
+
+**What Was Wrong:**
+
+Support blocks have no end time, so a customer blocked by support was silently unblocked. We found it while adding the support unblock endpoint (FR-21) and trying it in the running app.
+
+**Improved Prompt:**
+
+Build the fraud checks as a Chain of Responsibility with one rule per class (amount 5–10,000 EGP, blocked account, daily limit, velocity). A block with no end time is a support block and must stay until support lifts it. Write failing tests first for each rule, including a support block, then the code.
+
+**Final Result:**
+
+`blocked-account.rule.ts` treats an empty `blockedUntil` as "blocked by support", with a test for it.
+
+**Verdict:** Fixed
+
+---
+
+### Example 4 – "A new biller is one line" was false (P15, Hanya)
+
+**Initial Prompt (informal, as used):**
+
+Do hard case 8 now.
+
+**First AI Answer (Incorrect):**
+
+The earlier factory carried the comment "A new biller = one new adapter class + one line here. Nothing else changes."
+
+**What Was Wrong:**
+
+When we wrote the test first with a fake biller, it failed: four existing files had to change, including the shared service.
+
+**Improved Prompt:**
+
+Write a failing test that adds a new biller using only a new adapter class and its registration. Then change the design so the test passes without editing Payments or the shared service. Do not claim it works until the test is green.
+
+**Final Result:**
+
+A biller registry; each adapter declares its own account field. `hard-case-8.spec.ts` passes.
+
+**Verdict:** Rejected (the claim) and fixed (the design)
+
+---
+
+### Example 5 – Tests for a teammate's code found security bugs (P13, Hanya)
+
+**Initial Prompt (informal, as used):**
+
+Do tests for Hussein's part.
+
+**First AI Answer:**
+
+Tests for wallets, fees, catalog, auth, customers, notifications and payments.
+
+**What Was Wrong:**
+
+Two tests failed against the existing code, and they were right: `GET /customers` returned the password hash, and refresh tokens were checked with bcrypt, which only reads the first 72 bytes, so old refresh tokens kept working after a new one was issued.
+
+**Improved Prompt:**
+
+Write tests for the existing modules that check behaviour from the brief, including security: no password data in any response, and a refresh token stops working once replaced. If a test fails, show me whether the test or the code is wrong before changing anything.
+
+**Final Result:**
+
+Responses are mapped to a DTO without the password; refresh tokens are hashed with SHA-256 and compared in constant time (commit `a2aa51d`).
+
+**Verdict:** Fixed
+
+---
+
+### Example 6 – Unit tests passed, but real requests failed (P19, Hanya)
+
+**Initial Prompt (informal, as used):**
+
+Now you have discovered that you didn't make a thing. How to make sure that you did everything, and to guarantee this?
+
+**First AI Answer (Incorrect):**
+
+Earlier answers had only unit tests with mocked repositories and called the work done.
+
+**What Was Wrong:**
+
+Unit tests skip request validation and the database. When we added integration tests (real app, real PostgreSQL), two bugs appeared: an amount like `"100.50"` was refused, and the failure SMS gave no reason, although hard case 3 asks for one.
+
+**Improved Prompt:**
+
+Go through the brief line by line and point to the file, test or commit that proves each requirement, or mark it as missing. For the API, add integration tests that call the real endpoints against a real database, including hard cases 1, 3 and 4.
+
+**Final Result:**
+
+A requirements checklist, database migrations and 12 integration tests in the pipeline; both bugs fixed.
+
+**Verdict:** Fixed
+
+---
+
+### Example 7 – Business rules written as constants (P20, Hanya)
+
+**Initial Prompt (informal, as used):**
+
+Fraud module, TDD #3.
+
+**First AI Answer (Incorrect):**
+
+The rules had the limits written in the code (`const MAXIMUM_MINOR = 1_000_000n`, `BLOCK_MS = 10 * 60_000`).
+
+**What Was Wrong:**
+
+The brief (2.6) says business rules must be in configuration, not code. Changing a limit would need a new build.
+
+**Improved Prompt:**
+
+Read every fraud limit from configuration with the brief's values as defaults, validate them at start-up, and add a test that changes a limit and checks that the rule follows.
+
+**Final Result:**
+
+`src/fraud/fraud-limits.ts` reads `FRAUD_*` settings from `.env`; two new tests.
+
+**Verdict:** Fixed
