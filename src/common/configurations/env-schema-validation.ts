@@ -20,5 +20,17 @@ export const envSchema = joi.object({
   TOPUPNET_URL: joi.string().uri().optional(),
   BILLER_TIMEOUT_MS: joi.number().integer().positive().optional(),
   PUBLIC_BASE_URL: joi.string().uri().optional(),
-  EVENT_BUS_URL: joi.string().uri({ scheme: ['amqp', 'amqps'] }).allow('').optional(),
+  EVENT_BUS_URL: joi
+    .string()
+    .uri({ scheme: ['amqp', 'amqps'] })
+    .allow('')
+    .optional(),
+  // Fraud limits (business rules). Defaults are in src/fraud/fraud-limits.ts
+  FRAUD_MIN_PAYMENT_EGP: joi.number().positive().optional(),
+  FRAUD_MAX_PAYMENT_EGP: joi.number().positive().optional(),
+  FRAUD_DAILY_LIMIT_BASIC_EGP: joi.number().positive().optional(),
+  FRAUD_DAILY_LIMIT_VERIFIED_EGP: joi.number().positive().optional(),
+  FRAUD_VELOCITY_MAX_PAYMENTS: joi.number().integer().positive().optional(),
+  FRAUD_VELOCITY_WINDOW_SECONDS: joi.number().integer().positive().optional(),
+  FRAUD_VELOCITY_BLOCK_MINUTES: joi.number().integer().positive().optional(),
 });
