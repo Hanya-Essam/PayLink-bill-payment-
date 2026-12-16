@@ -1,0 +1,15 @@
+meta {
+  name: Get My Wallet
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/wallets/me
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}

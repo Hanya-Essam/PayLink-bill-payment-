@@ -1,0 +1,73 @@
+PayLink Payments Module Implementation
+
+The payments module was implemented in src/payments and registered in src/app.module.ts.
+
+Entities
+- Payment
+- PaymentStatusHistory
+
+Payment states
+- Initiated
+- FundsHeld
+- SentToBiller
+- Completed
+- Failed
+- Unknown
+- Rejected
+- Refunded
+
+Implemented behavior
+- Authenticated customer and agent payment initiation.
+- Idempotency-Key validation and duplicate payment result reuse.
+- Conflict detection for reuse with different payment data.
+- Active biller and service validation.
+- Exact decimal fee calculation through the existing FeesService.
+- 5 EGP minimum and 10,000 EGP maximum payment amount checks.
+- Basic 5,000 EGP and verified 30,000 EGP daily limit checks.
+- Temporary account blocking after more than five attempts in 60 seconds.
+- Atomic wallet hold before the biller stage.
+- Insufficient-balance rejection without charging the wallet.
+- Payment status transitions and status history records.
+- Wallet capture on successful payment.
+- Agent commission calculation as 40 percent of the service fee.
+- Wallet release and Failed-to-Refunded transition for confirmed failures.
+- Unknown state for timed-out or unresolved payments.
+- Unknown-payment retry scheduling after 1, 5, and 15 minutes.
+- Authenticated public biller callback endpoint using x-biller-secret.
+- Duplicate callback protection and audit logging.
+- Payment audit log entity for lifecycle and financial actions.
+- Lifecycle notifications for completed, failed, and unknown payments.
+- Callback and administrative resolution endpoints.
+
+REST endpoints
+- POST /payments
+- GET /payments/:id
+- POST /payments/:id/complete
+- POST /payments/:id/fail
+- POST /payments/:id/unknown
+- POST /payments/callback
+
+Request behavior
+- Payment creation requires an Idempotency-Key header.
+- Agent requests require customerId in the request body.
+- Customer requests use the authenticated customer ID.
+- Customer callback responses require paymentId or reference and a result.
+
+Files
+- src/payments/entities/payment.entity.ts
+- src/payments/entities/payment-status-history.entity.ts
+- src/payments/dtos/create-payment.dto.ts
+- src/payments/dtos/payment-response.dto.ts
+- src/payments/dtos/payment-callback.dto.ts
+- src/payments/payments.controller.ts
+- src/payments/payments.service.ts
+- src/payments/payments.module.ts
+- src/payments/usecases/initiate-payment.usecase.ts
+- src/payments/usecases/get-payment.usecase.ts
+- src/payments/usecases/resolve-payment.usecase.ts
+- src/app.module.ts
+
+Validation
+- npm run build: passed.
+- npm run lint: passed with pre-existing warnings.
+- npm test: cannot run successfully because the repository has no unit spec files.

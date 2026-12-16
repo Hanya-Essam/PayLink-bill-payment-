@@ -1,0 +1,21 @@
+meta {
+  name: Find Customer by Email
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/customers
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminAccessToken}}
+}
+
+body:json {
+  {
+    "email": "{{customerEmail}}"
+  }
+}

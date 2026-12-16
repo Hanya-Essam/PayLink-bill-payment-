@@ -1,0 +1,32 @@
+meta {
+  name: Create Biller Service
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/billers/{{billerId}}/services
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminAccessToken}}
+}
+
+body:json {
+  {
+    "name": "Electricity Bill",
+    "requiredFields": [
+      {
+        "name": "account_number",
+        "label": "Account Number",
+        "type": "string",
+        "required": true
+      }
+    ],
+    "minAmount": "10.00",
+    "maxAmount": "10000.00",
+    "isActive": true
+  }
+}

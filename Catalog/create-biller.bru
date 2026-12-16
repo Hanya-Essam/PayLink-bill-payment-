@@ -1,0 +1,22 @@
+meta {
+  name: Create Biller
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/billers
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminAccessToken}}
+}
+
+body:json {
+  {
+    "name": "Bruno Electricity",
+    "protocol": "REST"
+  }
+}

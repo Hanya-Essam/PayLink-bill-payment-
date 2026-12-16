@@ -1,0 +1,15 @@
+meta {
+  name: Get My Wallet Ledger
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/wallets/me/ledger?limit=20&offset=0
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}

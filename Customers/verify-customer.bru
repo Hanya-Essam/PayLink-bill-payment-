@@ -1,0 +1,15 @@
+meta {
+  name: Verify Customer
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/customers/{{customerId}}/verify
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{adminAccessToken}}
+}

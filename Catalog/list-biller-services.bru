@@ -1,0 +1,15 @@
+meta {
+  name: List Biller Services
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/billers/{{billerId}}/services
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}

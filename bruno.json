@@ -1,0 +1,16 @@
+{
+  "name": "PayLink API",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git",
+    "dist",
+    "docs",
+    "src",
+    "test",
+    ".github"
+  ],
+  "size": 0.001495361328125,
+  "filesCount": 7,
+  "version": "1"
+}
